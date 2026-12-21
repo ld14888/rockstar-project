@@ -1,17 +1,17 @@
-#include "raylib.h"
-
 #include "assets.h"
 #include "globals.h"
 #include "graphics.h"
+#include "raylib.h"
 #include "track.h"
 
 void update()
 {
     switch (programState) {
     case menuState:
-        // TODO
-        programState = playingState;
-        startTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(trackSpacing);
+        if (IsKeyPressed(KEY_ENTER)) {
+            programState = playingState;
+            startTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(trackSpacing);
+        }
         break;
     case playingState:
         for (int key = KEY_ONE; key <= KEY_FOUR; key++) {

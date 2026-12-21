@@ -60,6 +60,16 @@ inline void drawFretboard()
 {
     const float xOffset = screenSize.x / 2.0f - 2.0f * keySize;
     const float yLimit = screenSize.y * bridgeOffset;
+    const float movementSpeed = keySize / static_cast<float>(reactionEpsilon * 2);
+    const long long timeOffset = track[trackSize = 1].timestamp - dtmsSince(startTime);
+
+    for (int delta = timeOffset, index = 0; delta > -trackSpacing; delta -= barsDistance, index++) {
+        const float yOffset = yLimit - movementSpeed * delta;
+        const Color barColor = (index % 2) ? GRAY : LIGHTGRAY;
+        if (yOffset < yLimit && yOffset > -barsWidth) {
+            DrawLineEx({ xOffset, yOffset }, { xOffset + 4.0f * keySize, yOffset }, barsWidth, barColor);
+        }
+    }
 
     // TODO
 
@@ -79,9 +89,31 @@ inline void drawKeys()
     const long long currentTime = dtmsSince(startTime);
 
     for (int i = trackSize - 1; i >= 0; i--) {
-        const KeyboardKey type = track[i].type;
+        // Music trackCorrect, trackIncorrect;
+        // Be mindful about track spacing!
 
-        // TODO
+        const KeyboardKey type = track[i].type;
+        const long long ms = track[i].timestamp;
+        const unsigned int laneIndex = static_cast<unsigned int>(type) - static_cast<unsigned int>(KEY_ONE);
+        Vector2 pos = {
+            xOffset + laneIndex * keySize,
+            yLimit - (ms - currentTime) * movementSpeed - 0.5f * keySize
+        };
+        Texture2D keyTexture;
+        switch (type) {
+        case KEY_ONE:
+            keyTexture = key1Texture;
+            break;
+        case KEY_TWO:
+            keyTexture = key2Texture;
+            break;
+        case KEY_THREE:
+            keyTexture = key3Texture;
+            break;
+        case KEY_FOUR:
+            keyTexture = key4Texture;
+        }
+        drawTexture(keyTexture, pos, keySize);
     }
 }
 
@@ -105,6 +137,26 @@ inline void drawEndScreen()
         { 0.5f, 0.4f }
     };
     drawText(scoreText);
+
+    Text maxComboText = {
+        "Max Combo: " + std::to_string(maxCombo),
+        WHITE,
+        &defaultFont,
+        40.0f,
+        3.0f,
+        { 0.5f, 0.5f }
+    };
+    drawText(maxComboText);
+
+    Text missText = {
+        "Misses: " + std::to_string(misses),
+        WHITE,
+        &defaultFont,
+        40.0f,
+        3.0f,
+        { 0.5f, 0.6f }
+    };
+    drawText(missText);
 
     // TODO
 
